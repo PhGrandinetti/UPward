@@ -1,6 +1,8 @@
 import express from "express";
 import cors from "cors";
 import { prisma } from "./config/prisma.js";
+import { AppError } from "./shared/errors/AppError.js";
+import { errorHandler } from "./shared/middlewares/errorHandler.js";
 
 const app = express();
 
@@ -15,5 +17,11 @@ app.get("/health/db", async (_req, res) => {
     res.status(500).json({ status: "error", database: "unreachable" });
   }
 });
+
+app.use((_req, _res, next) => {
+  next(new AppError("Rota não encontrada", 404));
+});
+
+app.use(errorHandler);
 
 export default app;
