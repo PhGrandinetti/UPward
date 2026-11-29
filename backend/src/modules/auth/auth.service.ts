@@ -1,10 +1,12 @@
 import bcrypt from "bcrypt";
+import jwt, { type SignOptions } from "jsonwebtoken";
 import { AppError } from "../../shared/errors/AppError.js";
 import { usersRepository } from "../users/users.repository.js";
-import type { RegisterInput } from "./auth.types.js";
+import type { LoginInput, RegisterInput } from "./auth.types.js";
 import { env } from "../../config/env.js";
 
 const SALT_ROUNDS = env.saltRounds;
+const DUMMY_HASH = bcrypt.hashSync("senha descartável", SALT_ROUNDS);
 
 export const authService = {
   async register(input: RegisterInput) {
@@ -26,4 +28,29 @@ export const authService = {
       passwordHash,
     });
   },
+
+  async login(input: LoginInput) {
+    const user = await usersRepository.findByEmail(input.email);
+
+    const passwordMatches = await bcrypt.compare(
+      input.password,
+      user?.passwordHash ?? DUMMY_HASH,
+    );
+
+    if (!user || !passwordMatches) {
+      throw new AppError("Credenciais inválidas", 401);
+    }
+
+    const token = jwt.sign({}, env.jwtSecret, {
+      subject: user.id,
+      expiresIn: env.jwtExpiresIn as SignOptions["expiresIn"],
+      algorithm: "HS256",
+    });
+
+    const { passwordHash: _passwordHash, ...publicUser } = user;
+
+    return { token, user: publicUser };
+  },
+
 };
+
