@@ -27,4 +27,12 @@ export const usersRepository = {
   }) {
     return prisma.user.create({ data, select: publicUserSelect });
   },
+
+  findById(id: string) {
+    return prisma.user.findUnique({
+      where: { id },
+      select: publicUserSelect,
+    });
+  },
+
 };
