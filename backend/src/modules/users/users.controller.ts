@@ -21,4 +21,13 @@ export const usersController = {
     res.json(user);
   },
 
+  // DELETE /users/me: exclui a conta de quem está logado.
+  // O ID vem do token (req.userId), nunca da URL ou do corpo da requisição.
+  async deleteMe(req: Request, res: Response) {
+    await usersService.deleteAccount(req.userId);
+
+    // 204 No Content: deu certo, e não há corpo para devolver.
+    res.status(204).send();
+  },
+
 };

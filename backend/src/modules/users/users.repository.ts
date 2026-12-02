@@ -42,5 +42,11 @@ export const usersRepository = {
       select: publicUserSelect,
     });
   },
+
+   // Remove o usuário pelo ID e devolve quantos registros foram apagados (0 ou 1).
+  async deleteById(id: string) {
+    const result = await prisma.user.deleteMany({ where: { id } });
+    return result.count;
+  },
   
 };

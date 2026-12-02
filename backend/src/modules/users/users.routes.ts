@@ -9,4 +9,8 @@ export const usersRoutes = Router();
 usersRoutes.use(authenticate);
 
 usersRoutes.get("/me", usersController.getMe);
+
 usersRoutes.put("/me", updateProfileValidator, validate, usersController.updateMe);
+
+// Excluir a própria conta (já protegida pelo authenticate do router).
+usersRoutes.delete("/me", usersController.deleteMe);

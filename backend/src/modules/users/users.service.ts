@@ -36,4 +36,15 @@ export const usersService = {
     return usersRepository.update(userId, input);
   },
 
+  // Exclui a conta do usuário autenticado.
+  async deleteAccount(userId: string) {
+    const deletedCount = await usersRepository.deleteById(userId);
+
+    // Se nada foi apagado, o token é válido mas a conta já não existe
+    // (por exemplo, foi excluída em outra sessão). Tratamos como sessão inválida.
+    if (deletedCount === 0) {
+      throw new AppError("Sessão inválida", 401);
+    }
+  },
+
 };
