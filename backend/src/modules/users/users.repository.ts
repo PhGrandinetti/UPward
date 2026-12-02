@@ -43,7 +43,8 @@ export const usersRepository = {
     });
   },
 
-   // Remove o usuário pelo ID e devolve quantos registros foram apagados (0 ou 1).
+  // Retorna quantos registros removeu (0 ou 1). deleteMany evita exceção
+  // quando o ID não existe. As tarefas somem via ON DELETE CASCADE.
   async deleteById(id: string) {
     const result = await prisma.user.deleteMany({ where: { id } });
     return result.count;

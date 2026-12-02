@@ -26,8 +26,7 @@ export const usersController = {
   async deleteMe(req: Request, res: Response) {
     await usersService.deleteAccount(req.userId);
 
-    // 204 No Content: deu certo, e não há corpo para devolver.
-    res.status(204).send();
+    res.json({ message: "Usuário dele tado com sucesso" });
   },
 
 };

@@ -5,10 +5,12 @@ import { AppError } from "./shared/errors/AppError.js";
 import { errorHandler } from "./shared/middlewares/errorHandler.js";
 import { authRoutes } from "./modules/auth/auth.routes.js";
 import { usersRoutes } from "./modules/users/users.routes.js";
+import { requestLogger } from "./shared/middlewares/requestLogger.js";
 
 const app = express();
 
 app.use(cors());
+app.use(requestLogger);
 app.use(express.json());
 
 app.use("/auth", authRoutes);
