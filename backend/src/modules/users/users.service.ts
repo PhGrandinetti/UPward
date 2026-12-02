@@ -2,6 +2,7 @@ import { AppError } from "../../shared/errors/AppError.js";
 import { usersRepository } from "./users.repository.js";
 
 export const usersService = {
+
   async getProfile(userId: string) {
     const user = await usersRepository.findById(userId);
 
@@ -11,4 +12,28 @@ export const usersService = {
 
     return user;
   },
+
+  async updateProfile(
+    userId: string,
+    input: { name: string; nickname: string; email: string },
+  ) {
+    const current = await usersRepository.findById(userId);
+
+    if (!current) {
+      throw new AppError("Sessão inválida", 401);
+    }
+
+    const emailOwner = await usersRepository.findByEmail(input.email);
+    if (emailOwner && emailOwner.id !== userId) {
+      throw new AppError("E-mail já cadastrado", 409);
+    }
+
+    const nicknameOwner = await usersRepository.findByNickname(input.nickname);
+    if (nicknameOwner && nicknameOwner.id !== userId) {
+      throw new AppError("Nickname já está em uso", 409);
+    }
+
+    return usersRepository.update(userId, input);
+  },
+
 };

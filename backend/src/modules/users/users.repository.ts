@@ -35,4 +35,12 @@ export const usersRepository = {
     });
   },
 
+  update(id: string, data: { name: string; nickname: string; email: string }) {
+    return prisma.user.update({
+      where: { id },
+      data,
+      select: publicUserSelect,
+    });
+  },
+  
 };
