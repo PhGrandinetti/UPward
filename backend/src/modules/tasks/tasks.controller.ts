@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import { tasksService } from "./tasks.service.js";
 
 export const tasksController = {
+
   async create(req: Request, res: Response) {
     // Só os campos permitidos: status e rewardGranted nunca vêm do cliente.
     const { title, description, dueDate, xp } = req.body;
@@ -45,6 +46,24 @@ export const tasksController = {
     await tasksService.delete(req.userId, String(req.params.id));
 
     res.json({ message: "Tarefa excluída com sucesso" });
+  },
+
+  // PATCH /tasks/:id/complete: conclui a tarefa e devolve a recompensa obtida.
+  async complete(req: Request, res: Response) {
+    const taskId = String(req.params.id);
+
+    const result = await tasksService.complete(req.userId, taskId);
+
+    res.json(result);
+  },
+
+// PATCH /tasks/:id/reopen: volta a tarefa para pendente, sem devolver XP.
+  async reopen(req: Request, res: Response) {
+    const taskId = String(req.params.id);
+
+    const task = await tasksService.reopen(req.userId, taskId);
+
+    res.json(task);
   },
 
 };

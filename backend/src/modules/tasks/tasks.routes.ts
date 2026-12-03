@@ -16,3 +16,5 @@ tasksRoutes.get("/", tasksController.list);
 tasksRoutes.get("/:id", taskIdValidator, validate, tasksController.getById);
 tasksRoutes.put("/:id", taskIdValidator, updateTaskValidator, validate, tasksController.update);
 tasksRoutes.delete("/:id", taskIdValidator, validate, tasksController.remove);
+tasksRoutes.patch("/:id/complete", taskIdValidator, validate, tasksController.complete);
+tasksRoutes.patch("/:id/reopen", taskIdValidator, validate, tasksController.reopen);
