@@ -19,4 +19,21 @@ export const tasksRepository = {
       orderBy: { createdAt: "desc" },
     });
   },
+
+  // Filtra pelo dono: tarefa de outro usuário é tratada como inexistente.
+  findByIdAndUserId(id: string, userId: string) {
+    return prisma.task.findFirst({ where: { id, userId } });
+  },
+
+  update(
+    id: string,
+    data: { title: string; description: string | null; dueDate: Date | null },
+  ) {
+    return prisma.task.update({ where: { id }, data });
+  },
+
+  delete(id: string) {
+    return prisma.task.delete({ where: { id } });
+  },
+
 };

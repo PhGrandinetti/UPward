@@ -21,4 +21,30 @@ export const tasksController = {
 
     res.json(tasks);
   },
+
+  async getById(req: Request, res: Response) {
+    const task = await tasksService.getById(req.userId, String(req.params.id));
+
+    res.json(task);
+  },
+
+  async update(req: Request, res: Response) {
+    // Só os campos editáveis: xp, status e rewardGranted são ignorados.
+    const { title, description, dueDate } = req.body;
+
+    const task = await tasksService.update(req.userId, String(req.params.id), {
+      title,
+      description,
+      dueDate,
+    });
+
+    res.json(task);
+  },
+
+  async remove(req: Request, res: Response) {
+    await tasksService.delete(req.userId, String(req.params.id));
+
+    res.json({ message: "Tarefa excluída com sucesso" });
+  },
+
 };

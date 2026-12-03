@@ -1,7 +1,24 @@
 import { AppError } from "../../shared/errors/AppError.js";
 import { usersRepository } from "../users/users.repository.js";
 import { tasksRepository } from "./tasks.repository.js";
-import type { CreateTaskInput } from "./tasks.types.js";
+import type { CreateTaskInput, UpdateTaskInput } from "./tasks.types.js";
+
+// "AAAA-MM-DD" vira meia-noite UTC; o campo @db.Date guarda só a data.
+function parseDueDate(dueDate?: string | null) {
+  return dueDate ? new Date(dueDate) : null;
+}
+
+// Busca a tarefa garantindo que é do usuário. Inexistente e de outro usuário
+// geram o mesmo 404, para não revelar que o ID existe.
+async function findOwnedTask(userId: string, taskId: string) {
+  const task = await tasksRepository.findByIdAndUserId(taskId, userId);
+
+  if (!task) {
+    throw new AppError("Tarefa não encontrada", 404);
+  }
+
+  return task;
+}
 
 export const tasksService = {
   async create(userId: string, input: CreateTaskInput) {
@@ -13,8 +30,7 @@ export const tasksService = {
     return tasksRepository.create({
       title: input.title,
       description: input.description || null, // texto vazio vira null
-      // "AAAA-MM-DD" vira meia-noite UTC, e o campo @db.Date guarda só a data.
-      dueDate: input.dueDate ? new Date(input.dueDate) : null,
+      dueDate: parseDueDate(input.dueDate),
       xp: input.xp,
       userId,
     });
@@ -22,5 +38,27 @@ export const tasksService = {
 
   list(userId: string) {
     return tasksRepository.findAllByUserId(userId);
+  },
+
+  getById(userId: string, taskId: string) {
+    return findOwnedTask(userId, taskId);
+  },
+
+  async update(userId: string, taskId: string, input: UpdateTaskInput) {
+    await findOwnedTask(userId, taskId);
+
+    // PUT substitui os campos editáveis: descrição e data ausentes são limpas.
+    return tasksRepository.update(taskId, {
+      title: input.title,
+      description: input.description || null,
+      dueDate: parseDueDate(input.dueDate),
+    });
+  },
+
+  async delete(userId: string, taskId: string) {
+    await findOwnedTask(userId, taskId);
+
+    // XP e Coins já ganhos ficam no usuário, então a exclusão não os afeta.
+    await tasksRepository.delete(taskId);
   },
 };
