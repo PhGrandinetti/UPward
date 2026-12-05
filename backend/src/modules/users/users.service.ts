@@ -1,5 +1,6 @@
 import { AppError } from "../../shared/errors/AppError.js";
 import { usersRepository } from "./users.repository.js";
+import { withProgress } from "./users.progress.js";
 
 export const usersService = {
 
@@ -10,7 +11,7 @@ export const usersService = {
       throw new AppError("Sessão inválida", 401);
     }
 
-    return user;
+    return withProgress(user);
   },
 
   async updateProfile(
@@ -33,7 +34,7 @@ export const usersService = {
       throw new AppError("Nickname já está em uso", 409);
     }
 
-    return usersRepository.update(userId, input);
+    return withProgress(await usersRepository.update(userId, input));
   },
 
   // Exclui a conta do usuário autenticado.

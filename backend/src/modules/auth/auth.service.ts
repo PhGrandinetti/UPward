@@ -4,6 +4,7 @@ import { AppError } from "../../shared/errors/AppError.js";
 import { usersRepository } from "../users/users.repository.js";
 import type { LoginInput, RegisterInput } from "./auth.types.js";
 import { env } from "../../config/env.js";
+import { withProgress } from "../users/users.progress.js";
 
 const SALT_ROUNDS = env.saltRounds;
 const DUMMY_HASH = bcrypt.hashSync("senha descartável", SALT_ROUNDS);
@@ -49,7 +50,7 @@ export const authService = {
 
     const { passwordHash: _passwordHash, ...publicUser } = user;
 
-    return { token, user: publicUser };
+    return { token, user: withProgress(publicUser) };
   },
 
 };
