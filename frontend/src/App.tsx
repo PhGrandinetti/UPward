@@ -1,12 +1,25 @@
-import './App.css'
-import Sidebar from './components/sidebar/Sidebar'
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { Home } from "./pages/home/Home";
+import { Login } from "./pages/login/Login";
+import { Register } from "./pages/register/Register";
+import { GuestRoute, ProtectedRoute } from "./routes/guards";
 
-function App() {
+export default function App() {
   return (
-    <div className="App">
-      <Sidebar />
-    </div>
-  )
-}
+    <BrowserRouter>
+      <Routes>
+        <Route element={<GuestRoute />}>
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+        </Route>
 
-export default App
+        <Route element={<ProtectedRoute />}>
+          <Route path="/home" element={<Home />} />
+        </Route>
+
+        {/* Qualquer outro endereço cai na Home (ou no login, se não houver sessão). */}
+        <Route path="*" element={<Navigate to="/home" replace />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
