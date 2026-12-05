@@ -48,7 +48,13 @@ export const tasksService = {
   },
 
   async update(userId: string, taskId: string, input: UpdateTaskInput) {
-    await findOwnedTask(userId, taskId);
+    
+    const task = await findOwnedTask(userId, taskId);
+
+    // Tarefa concluída é imutável: o usuário precisa reabri-la antes de editar.
+    if (task.status === "COMPLETED") {
+      throw new AppError("Reabra a tarefa para poder editá-la", 409);
+    }
 
     // PUT substitui os campos editáveis: descrição e data ausentes são limpas.
     return tasksRepository.update(taskId, {
