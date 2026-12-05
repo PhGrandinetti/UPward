@@ -6,6 +6,7 @@ import { GuestRoute, ProtectedRoute } from "./routes/guards";
 import { AppLayout } from "./layouts/App.layout.tsx";
 import { Profile } from "./pages/profile/Profile.tsx";
 import { Tasks } from "./pages/tasks/Tasks.tsx";
+import { Shop } from "./pages/shop/Shop.tsx";
 
 export default function App() {
   return (
@@ -21,6 +22,7 @@ export default function App() {
           <Route element={<AppLayout />}>
             <Route path="/home" element={<Home />} />
             <Route path="/tasks" element={<Tasks />} />
+            <Route path="/shop" element={<Shop />} />
             <Route path="/profile" element={<Profile />} />
           </Route>
         </Route>
