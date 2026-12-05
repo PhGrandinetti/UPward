@@ -10,6 +10,7 @@
   --color-button-text: #111418;
   --color-danger: #e8a0a0;
   --radius: 8px;
+    --color-success: #9fd8a8;
 
   font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   color: var(--color-text);

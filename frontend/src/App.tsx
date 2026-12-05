@@ -3,6 +3,8 @@ import { Home } from "./pages/home/Home";
 import { Login } from "./pages/login/Login";
 import { Register } from "./pages/register/Register";
 import { GuestRoute, ProtectedRoute } from "./routes/guards";
+import { AppLayout } from "./layouts/App.layout.tsx";
+import { Profile } from "./pages/profile/Profile.tsx";
 
 export default function App() {
   return (
@@ -14,7 +16,11 @@ export default function App() {
         </Route>
 
         <Route element={<ProtectedRoute />}>
-          <Route path="/home" element={<Home />} />
+          {/* Todas as telas autenticadas dividem o layout com a sidebar. */}
+          <Route element={<AppLayout />}>
+            <Route path="/home" element={<Home />} />
+            <Route path="/profile" element={<Profile />} />
+          </Route>
         </Route>
 
         {/* Qualquer outro endereço cai na Home (ou no login, se não houver sessão). */}
