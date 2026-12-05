@@ -5,6 +5,7 @@ import { Register } from "./pages/register/Register";
 import { GuestRoute, ProtectedRoute } from "./routes/guards";
 import { AppLayout } from "./layouts/App.layout.tsx";
 import { Profile } from "./pages/profile/Profile.tsx";
+import { Tasks } from "./pages/tasks/Tasks.tsx";
 
 export default function App() {
   return (
@@ -19,6 +20,7 @@ export default function App() {
           {/* Todas as telas autenticadas dividem o layout com a sidebar. */}
           <Route element={<AppLayout />}>
             <Route path="/home" element={<Home />} />
+            <Route path="/tasks" element={<Tasks />} />
             <Route path="/profile" element={<Profile />} />
           </Route>
         </Route>
