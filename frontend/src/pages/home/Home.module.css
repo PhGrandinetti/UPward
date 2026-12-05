@@ -1,0 +1,93 @@
+.greeting {
+  margin: 0 0 24px;
+  font-size: 2.25rem;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.card,
+.panel {
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+}
+
+.cardTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 12px;
+  font-size: 1.25rem;
+}
+
+.cardValue {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.cardSmall {
+  margin: 0 0 8px;
+  color: var(--color-text-muted);
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.panelTitle {
+  margin: 0 0 16px;
+  font-size: 1.25rem;
+}
+
+.count {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+}
+
+.progressArea {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.empty {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.error {
+  color: var(--color-danger);
+}
+
+.reward {
+  color: var(--color-success);
+  font-weight: 500;
+}
+
+@media (max-width: 1000px) {
+  .stats,
+  .panels {
+    grid-template-columns: 1fr;
+  }
+}
