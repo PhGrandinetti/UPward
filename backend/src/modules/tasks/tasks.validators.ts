@@ -18,7 +18,7 @@ const descriptionField = body("description")
 const dueDateField = body("dueDate")
   .optional({ values: "null" })
   .isString().withMessage("Data inválida").bail()
-  .matches(/^\d{4}-\d{2}-\d{2}$/).withMessage("Data deve estar no formato AAAA-MM-DD").bail()
+  .matches(/^\d{4}-\d{2}-\d{2}$/).withMessage("Data inválida").bail()
   .isISO8601({ strict: true }).withMessage("Data inválida");
 
 // custom() recebe o valor original: "10" (texto) é recusado.
