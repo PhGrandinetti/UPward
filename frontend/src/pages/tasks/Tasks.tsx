@@ -45,19 +45,26 @@ export function Tasks() {
 
     try {
       if (task.status === "OPEN") {
-        const result = await api<CompleteResponse>(`/tasks/${task.id}/complete`, {
-          method: "PATCH",
-        });
+        const result = await api<CompleteResponse>(
+          `/tasks/${task.id}/complete`,
+          {
+            method: "PATCH",
+          },
+        );
         replaceTask(result.task);
 
         // reward zerado = tarefa já recompensada antes (RN08): não há o que comemorar.
         if (result.reward.xp > 0) {
-          setRewardMessage(`+${result.reward.xp} XP e +${result.reward.coins} Coins!`);
+          setRewardMessage(
+            `+${result.reward.xp} XP e +${result.reward.coins} Coins!`,
+          );
         }
 
         await refreshUser(); // mantém XP e Coins do usuário atualizados
       } else {
-        replaceTask(await api<Task>(`/tasks/${task.id}/reopen`, { method: "PATCH" }));
+        replaceTask(
+          await api<Task>(`/tasks/${task.id}/reopen`, { method: "PATCH" }),
+        );
       }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Erro inesperado");
@@ -68,7 +75,9 @@ export function Tasks() {
 
   async function handleDelete(task: Task) {
     const note =
-      task.status === "COMPLETED" ? " O XP e os Coins já ganhos serão mantidos." : "";
+      task.status === "COMPLETED"
+        ? " O XP e os Coins já ganhos serão mantidos."
+        : "";
 
     if (!window.confirm(`Excluir a tarefa "${task.title}"?${note}`)) return;
 
@@ -103,10 +112,14 @@ export function Tasks() {
         a.createdAt.localeCompare(b.createdAt),
     );
 
-  // Coluna da direita: por ordem de criação (a mais antiga primeiro).
+  // Abertas antes das concluídas; dentro de cada grupo, a mais antiga primeiro.
   const withoutDate = tasks
     .filter((t) => t.dueDate === null)
-    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    .sort(
+      (a, b) =>
+        Number(a.status === "COMPLETED") - Number(b.status === "COMPLETED") ||
+        a.createdAt.localeCompare(b.createdAt),
+    );
 
   function renderColumn(title: string, list: Task[], emptyText: string) {
     return (
@@ -143,7 +156,11 @@ export function Tasks() {
           <p className={styles.subtitle}>Organize suas atividades</p>
         </div>
 
-        <button type="button" className={styles.newButton} onClick={() => setModal({ task: null })}>
+        <button
+          type="button"
+          className={styles.newButton}
+          onClick={() => setModal({ task: null })}
+        >
           <Plus size={18} /> Nova tarefa
         </button>
       </div>
@@ -155,13 +172,25 @@ export function Tasks() {
         <p>Carregando...</p>
       ) : (
         <div className={styles.columns}>
-          {renderColumn("Com data de vencimento", withDate, "Nenhuma tarefa com data.")}
-          {renderColumn("Sem data de vencimento", withoutDate, "Nenhuma tarefa sem data.")}
+          {renderColumn(
+            "Com data de vencimento",
+            withDate,
+            "Nenhuma tarefa com data.",
+          )}
+          {renderColumn(
+            "Sem data de vencimento",
+            withoutDate,
+            "Nenhuma tarefa sem data.",
+          )}
         </div>
       )}
 
       {modal && (
-        <TaskFormModal task={modal.task} onClose={() => setModal(null)} onSaved={handleSaved} />
+        <TaskFormModal
+          task={modal.task}
+          onClose={() => setModal(null)}
+          onSaved={handleSaved}
+        />
       )}
     </div>
   );

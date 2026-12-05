@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
-import { Avatar } from "../avatar/Avatar";
+import { Avatar } from "../avatar/Avatar.tsx";
 import styles from "./Sidebar.module.css";
 
 const links: { to: string; label: string; icon: LucideIcon }[] = [
@@ -24,8 +24,11 @@ export function Sidebar() {
   return (
     <aside className={styles.sidebar}>
       <div className={styles.user}>
-        <Avatar name={user?.name ?? ""} size={72} />
+        <Avatar name={user?.name ?? ""} size={140} />
         <span className={styles.nickname}>{user?.nickname}</span>
+        {user && (
+          <span className={styles.level}>Nível {user.progress.level}</span>
+        )}
       </div>
 
       <nav className={styles.nav}>
@@ -37,7 +40,7 @@ export function Sidebar() {
               `${styles.link} ${isActive ? styles.active : ""}`
             }
           >
-            <Icon size={20} />
+            <Icon size={24} />
             {label}
           </NavLink>
         ))}
@@ -45,7 +48,7 @@ export function Sidebar() {
 
       {/* Encerrar sessão (RF03): apaga o token; a rota protegida leva ao login. */}
       <button type="button" className={styles.logout} onClick={logout}>
-        <LogOut size={20} />
+        <LogOut size={24} />
         Sair
       </button>
     </aside>

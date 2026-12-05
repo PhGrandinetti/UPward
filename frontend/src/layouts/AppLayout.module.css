@@ -1,7 +1,7 @@
 .layout {
   display: grid;
-  grid-template-columns: 240px 1fr;
-  grid-template-rows: 64px 1fr;
+  grid-template-columns: 300px 1fr;
+  grid-template-rows: 72px 1fr;
   min-height: 100vh;
 }
 
@@ -9,14 +9,14 @@
   grid-column: 1 / -1;
   display: flex;
   align-items: center;
-  padding: 0 24px;
+  padding: 0 32px;
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
-  font-size: 1.5rem;
+  font-size: 1.75rem;
   font-weight: 700;
 }
 
 .content {
   min-width: 0;
-  padding: 32px;
+  padding: 40px 48px;
 }

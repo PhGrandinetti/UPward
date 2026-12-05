@@ -10,9 +10,14 @@
   --color-button-text: #111418;
   --color-danger: #e8a0a0;
   --radius: 8px;
-    --color-success: #9fd8a8;
+  --color-success: #9fd8a8;
 
-  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
   color: var(--color-text);
 }
 
@@ -32,4 +37,10 @@ button,
 input,
 textarea {
   font: inherit;
+}
+
+/* Escala toda a interface (valores em rem). 112.5% = 18px; se ainda
+   estiver pequeno, experimente 125%. */
+html {
+  font-size: 120%;
 }
