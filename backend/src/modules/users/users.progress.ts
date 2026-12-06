@@ -5,7 +5,7 @@ const LEVEL_GROWTH = 1.15;
 
 // XP necessário para sair do nível informado e chegar ao próximo.
 export function xpRequiredForLevel(level: number): number {
-  return Math.floor(BASE_LEVEL_XP * LEVEL_GROWTH ** (level - 1));
+  return Math.round(BASE_LEVEL_XP * LEVEL_GROWTH ** (level - 1));
 }
 
 // O nível é derivado do XP total, e não armazenado: se a fórmula mudar,
@@ -26,7 +26,7 @@ export function calculateProgress(totalXp: number) {
     level,
     xpInLevel, // XP já acumulado dentro do nível atual
     xpForNextLevel, // XP total que o nível atual exige
-    progressPercent: Math.floor((xpInLevel / xpForNextLevel) * 100),
+    progressPercent: Math.round((xpInLevel / xpForNextLevel) * 100),
   };
 }
 
