@@ -250,6 +250,10 @@ A documentação dos casos de uso está na pasta [`docs`](docs):
 - [`tarefas.md`](docs/tarefas.md): tarefas, conclusão e recompensas
 - [`progresso.md`](docs/progresso.md): nível, Home e loja
 
+## Licença
+
+Distribuído sob a licença MIT. Veja o arquivo [LICENSE](LICENSE).
+
 ## Autor
 
 Paulo Henrique Grandinetti de Lima Leite
