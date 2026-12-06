@@ -1,5 +1,6 @@
 import { prisma } from "../../config/prisma.js";
 
+/** Acesso à tabela `Task`. Só conversa com o banco: as regras ficam no service. */
 export const tasksRepository = {
   // status e rewardGranted usam os valores padrão do banco (OPEN e false).
   create(data: {
@@ -36,8 +37,26 @@ export const tasksRepository = {
     return prisma.task.delete({ where: { id } });
   },
 
-  // Conclui a tarefa e credita XP e Coins numa única transação (tudo ou nada).
-  completeWithReward(taskId: string, userId: string, xp: number, coins: number) {
+  /**
+   * Conclui a tarefa e credita XP e Coins numa única transação (tudo ou nada).
+   *
+   * Concorrência: o `updateMany` só altera a tarefa se `rewardGranted` ainda é
+   * false, e informa quantas linhas alterou. Com duas requisições simultâneas, o
+   * banco deixa só uma alterar a linha, e a outra recebe `count = 0`.
+   *
+   * Como a exceção é ativada e tratada: se qualquer passo falhar (ex.: banco
+   * indisponível), o Prisma desfaz a transação inteira, sem recompensa pela
+   * metade. O erro sobe pelo service e pelo controller até o `errorHandler`, que
+   * responde 500 genérico.
+   *
+   * @returns true se esta chamada pagou a recompensa; false se já estava paga.
+   */
+  completeWithReward(
+    taskId: string,
+    userId: string,
+    xp: number,
+    coins: number,
+  ) {
     return prisma.$transaction(async (tx) => {
       const claimed = await tx.task.updateMany({
         where: { id: taskId, userId, rewardGranted: false },
@@ -61,5 +80,4 @@ export const tasksRepository = {
   setStatus(id: string, status: "OPEN" | "COMPLETED") {
     return prisma.task.update({ where: { id }, data: { status } });
   },
-
 };

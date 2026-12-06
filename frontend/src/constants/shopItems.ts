@@ -1,5 +1,6 @@
 import { Clock, Gift, SkipForward, Star, type LucideIcon } from "lucide-react";
 
+/** Item da loja demonstrativa. */
 export interface ShopItem {
   id: string;
   title: string;
@@ -8,8 +9,16 @@ export interface ShopItem {
   icon: LucideIcon; // ilustração do item (HU06)
 }
 
-// Itens ilustrativos (RN14): não há compra nem resgate no MVP.
-// Para mudar a loja, basta editar esta lista.
+/**
+ * Itens ilustrativos da loja (RN14): não há compra nem resgate no MVP.
+ *
+ * Estrutura de dados: lista de objetos tipados (`ShopItem`).
+ * Motivo da escolha: o catálogo é pequeno, estático e igual para todos os
+ * usuários, então não justifica tabela no banco nem endpoint. O ícone é um
+ * componente da biblioteca lucide-react, dispensando arquivos de imagem e
+ * herdando a cor do tema.
+ * Papel: fonte de dados da tela Shop. Para mudar a loja, basta editar esta lista.
+ */
 export const SHOP_ITEMS: ShopItem[] = [
   {
     id: "skip-task",

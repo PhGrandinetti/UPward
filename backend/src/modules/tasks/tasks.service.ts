@@ -4,6 +4,11 @@ import { tasksRepository } from "./tasks.repository.js";
 import type { CreateTaskInput, UpdateTaskInput } from "./tasks.types.js";
 import { XP_PER_COIN } from "./tasks.constants.js";
 
+/**
+ * Recompensa zerada, devolvida quando a tarefa não paga XP nem Coins.
+ * Estrutura de dados: objeto `{ xp, coins }`, no mesmo formato da recompensa real,
+ * para o front-end tratar os dois casos do mesmo jeito.
+ */
 const NO_REWARD = { xp: 0, coins: 0 };
 
 // "AAAA-MM-DD" vira meia-noite UTC; o campo @db.Date guarda só a data.
@@ -11,8 +16,13 @@ function parseDueDate(dueDate?: string | null) {
   return dueDate ? new Date(dueDate) : null;
 }
 
-// Busca a tarefa garantindo que é do usuário. Inexistente e de outro usuário
-// geram o mesmo 404, para não revelar que o ID existe.
+/**
+ * Busca a tarefa garantindo que pertence ao usuário (RNF02).
+ *
+ * Como a exceção é ativada: lança AppError 404 se a tarefa não existe ou é de
+ * outro usuário. Os dois casos geram a mesma resposta, para não revelar que o
+ * ID existe. Como é tratada: o `errorHandler` responde 404.
+ */
 async function findOwnedTask(userId: string, taskId: string) {
   const task = await tasksRepository.findByIdAndUserId(taskId, userId);
 
@@ -23,6 +33,7 @@ async function findOwnedTask(userId: string, taskId: string) {
   return task;
 }
 
+/** Regras de negócio das tarefas. Não acessa o Prisma diretamente. */
 export const tasksService = {
   async create(userId: string, input: CreateTaskInput) {
     // Token válido de conta já excluída: evita erro de chave estrangeira (500).
@@ -47,8 +58,11 @@ export const tasksService = {
     return findOwnedTask(userId, taskId);
   },
 
+  /**
+   * Edita título, descrição e data. O XP não é alterável (RN07).
+   * Lança AppError 404 (tarefa não encontrada) ou 409 (tarefa concluída).
+   */
   async update(userId: string, taskId: string, input: UpdateTaskInput) {
-    
     const task = await findOwnedTask(userId, taskId);
 
     // Tarefa concluída é imutável: o usuário precisa reabri-la antes de editar.
@@ -67,15 +81,21 @@ export const tasksService = {
   async delete(userId: string, taskId: string) {
     await findOwnedTask(userId, taskId);
 
-    // XP e Coins já ganhos ficam no usuário, então a exclusão não os afeta.
+    // XP e Coins já ganhos ficam no usuário, então a exclusão não os afeta (RN13).
     await tasksRepository.delete(taskId);
   },
 
-  // Conclui a tarefa e paga a recompensa só na primeira conclusão (RN08).
+  /**
+   * Conclui a tarefa e paga a recompensa só na primeira conclusão (RN08).
+   * A chamada é idempotente: repeti-la não paga duas vezes.
+   *
+   * @returns A tarefa atualizada e a recompensa desta chamada (zerada se a tarefa
+   * já tinha sido recompensada).
+   */
   async complete(userId: string, taskId: string) {
     const task = await findOwnedTask(userId, taskId);
 
-    // Já concluída: chamada idempotente, nada a fazer.
+    // Já concluída: nada a fazer.
     if (task.status === "COMPLETED") {
       return { task, reward: NO_REWARD };
     }
@@ -113,5 +133,4 @@ export const tasksService = {
 
     return tasksRepository.setStatus(taskId, "OPEN");
   },
-
 };
