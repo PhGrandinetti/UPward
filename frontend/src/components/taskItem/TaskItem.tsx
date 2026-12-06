@@ -8,10 +8,18 @@ interface TaskItemProps {
   onToggle: (task: Task) => void;
   showDate?: boolean; // mostra a data de vencimento ao lado do título
   overdue?: boolean; // destaca a data em vermelho
+  showDescription?: boolean; // mostra a descrição abaixo do título
 }
 
-// Linha compacta de tarefa: checkbox, título e (opcionalmente) a data.
-export function TaskItem({ task, busy, onToggle, showDate = false, overdue = false }: TaskItemProps) {
+// Linha compacta de tarefa: checkbox, título e, opcionalmente, data e descrição.
+export function TaskItem({
+  task,
+  busy,
+  onToggle,
+  showDate = false,
+  overdue = false,
+  showDescription = false,
+}: TaskItemProps) {
   const completed = task.status === "COMPLETED";
 
   return (
@@ -31,6 +39,16 @@ export function TaskItem({ task, busy, onToggle, showDate = false, overdue = fal
         <span className={overdue ? styles.overdue : styles.date}>
           {formatDueDate(task.dueDate)}
         </span>
+      )}
+
+      {/* Fora do label: clicar na descrição não marca a tarefa por engano. */}
+      {showDescription && task.description && (
+        <p
+          className={`${styles.description} ${completed ? styles.done : ""}`}
+          title={task.description}
+        >
+          {task.description}
+        </p>
       )}
     </li>
   );

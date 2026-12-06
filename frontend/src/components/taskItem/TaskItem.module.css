@@ -1,13 +1,15 @@
 .item {
   display: flex;
+  flex-wrap: wrap; /* a descrição ocupa uma linha própria, abaixo do título */
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 4px 12px;
   list-style: none;
 }
 
 .label {
   display: flex;
+  flex: 1;
   align-items: center;
   gap: 12px;
   min-width: 0;
@@ -38,4 +40,20 @@
   flex-shrink: 0;
   color: var(--color-danger);
   font-size: 0.9rem;
+}
+
+.description {
+  flex-basis: 100%;
+  margin: 0;
+  padding-left: 30px; /* alinha com o título: checkbox (18px) + espaço (12px) */
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+
+  /* Limita a 2 linhas; o texto completo aparece no title (ao passar o mouse). */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }

@@ -12,12 +12,22 @@ import styles from "./Home.module.css";
 const FUTURE_LIMIT = 10;
 
 // Cartão com título e contador, usado por cada bloco de tarefas.
-function Panel({ title, count, children }: { title: string; count?: number; children: ReactNode }) {
+function Panel({
+  title,
+  count,
+  children,
+}: {
+  title: string;
+  count?: number;
+  children: ReactNode;
+}) {
   return (
     <section className={styles.panel}>
       <h2 className={styles.panelTitle}>
         {title}
-        {count !== undefined && <span className={styles.count}> ({count})</span>}
+        {count !== undefined && (
+          <span className={styles.count}> ({count})</span>
+        )}
       </h2>
       {children}
     </section>
@@ -40,7 +50,9 @@ export function Home() {
   useEffect(() => {
     api<Task[]>("/tasks")
       .then(setTasks)
-      .catch((err) => setLoadError(err instanceof ApiError ? err.message : "Erro inesperado"))
+      .catch((err) =>
+        setLoadError(err instanceof ApiError ? err.message : "Erro inesperado"),
+      )
       .finally(() => setLoading(false));
   }, []);
 
@@ -49,9 +61,11 @@ export function Home() {
   // Agrupamento feito aqui, com a data local do navegador (evita o erro de fuso do UTC).
   const today = todayString();
   const isOpen = (t: Task) => t.status === "OPEN";
-  const byCreation = (a: Task, b: Task) => a.createdAt.localeCompare(b.createdAt);
+  const byCreation = (a: Task, b: Task) =>
+    a.createdAt.localeCompare(b.createdAt);
   const byDueDate = (a: Task, b: Task) =>
-    dateOnly(a.dueDate ?? "").localeCompare(dateOnly(b.dueDate ?? "")) || byCreation(a, b);
+    dateOnly(a.dueDate ?? "").localeCompare(dateOnly(b.dueDate ?? "")) ||
+    byCreation(a, b);
 
   // Hoje: abertas e concluídas, em ordem de criação (a lista não "pula" ao marcar).
   const todayTasks = tasks
@@ -59,14 +73,20 @@ export function Home() {
     .sort(byCreation);
 
   // Os demais blocos mostram só tarefas abertas.
-  const noDateTasks = tasks.filter((t) => t.dueDate === null && isOpen(t)).sort(byCreation);
+  const noDateTasks = tasks
+    .filter((t) => t.dueDate === null && isOpen(t))
+    .sort(byCreation);
 
   const overdueTasks = tasks
-    .filter((t) => t.dueDate !== null && dateOnly(t.dueDate) < today && isOpen(t))
+    .filter(
+      (t) => t.dueDate !== null && dateOnly(t.dueDate) < today && isOpen(t),
+    )
     .sort(byDueDate);
 
   const futureAll = tasks
-    .filter((t) => t.dueDate !== null && dateOnly(t.dueDate) > today && isOpen(t))
+    .filter(
+      (t) => t.dueDate !== null && dateOnly(t.dueDate) > today && isOpen(t),
+    )
     .sort(byDueDate);
   const futureTasks = futureAll.slice(0, FUTURE_LIMIT);
 
@@ -79,7 +99,14 @@ export function Home() {
   const { progress } = user;
   const firstName = user.name.trim().split(/\s+/)[0];
 
-  function renderList(list: Task[], options: { showDate?: boolean; overdue?: boolean } = {}) {
+  function renderList(
+    list: Task[],
+    options: {
+      showDate?: boolean;
+      overdue?: boolean;
+      showDescription?: boolean;
+    } = {},
+  ) {
     return (
       <ul className={styles.list}>
         {list.map((task) => (
@@ -90,6 +117,7 @@ export function Home() {
             onToggle={toggle}
             showDate={options.showDate}
             overdue={options.overdue}
+            showDescription={options.showDescription}
           />
         ))}
       </ul>
@@ -111,7 +139,10 @@ export function Home() {
           <p className={styles.cardSmall}>
             {progress.xpInLevel} / {progress.xpForNextLevel} XP
           </p>
-          <ProgressBar percent={progress.progressPercent} label="Progresso para o próximo nível" />
+          <ProgressBar
+            percent={progress.progressPercent}
+            label="Progresso para o próximo nível"
+          />
         </section>
 
         <section className={styles.card}>
@@ -135,10 +166,13 @@ export function Home() {
               <p className={styles.empty}>Nenhuma tarefa para hoje.</p>
             ) : (
               <>
-                {renderList(todayTasks)}
+                {renderList(todayTasks, { showDescription: true })}
                 <div className={styles.progressArea}>
                   <span>Progresso</span>
-                  <ProgressBar percent={todayPercent} label="Progresso das tarefas de hoje" />
+                  <ProgressBar
+                    percent={todayPercent}
+                    label="Progresso das tarefas de hoje"
+                  />
                   <span>{todayPercent}%</span>
                 </div>
               </>
@@ -169,7 +203,8 @@ export function Home() {
                 {renderList(futureTasks, { showDate: true })}
                 {futureAll.length > FUTURE_LIMIT && (
                   <p className={styles.empty}>
-                    Mostrando {FUTURE_LIMIT} de {futureAll.length}. Veja todas em Tasks.
+                    Mostrando {FUTURE_LIMIT} de {futureAll.length}. Veja todas
+                    em Tasks.
                   </p>
                 )}
               </>
